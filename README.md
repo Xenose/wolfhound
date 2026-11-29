@@ -158,11 +158,11 @@ In AES system :: action(logic) -> Entity -> Data
 
 |  Language       | File Count | Lines of Code | Percentage |
 | --------------- | ---------- | ------------- | ---------- |
-| C               | 343        | 11670         | 76.72%     |
+| C               | 343        | 11664         | 76.72%     |
 | Python          | 41         | 1808          | 11.89%     |
-| CMake           | 26         | 597           | 3.92%      |
+| CMake           | 26         | 597           | 3.93%      |
 | C++             | 20         | 493           | 3.24%      |
-| Markdown        | 6          | 260           | 1.71%      |
+| Markdown        | 6          | 257           | 1.69%      |
 | Lua             | 13         | 171           | 1.12%      |
 | Bourne Shell    | 6          | 108           | 0.71%      |
 | Dockerfile      | 4          | 64            | 0.42%      |
@@ -172,7 +172,7 @@ In AES system :: action(logic) -> Entity -> Data
 | INI             | 1          | 3             | 0.02%      |
 | Rust            | 1          | 3             | 0.02%      |
 | TOML            | 1          | 2             | 0.01%      |
-| Summary         | 466        | 15212         | 100.00%    |
+| Summary         | 466        | 15203         | 100.00%    |
 
 <!--python-stats-end-->
 

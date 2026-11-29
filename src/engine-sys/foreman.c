@@ -37,20 +37,14 @@ static void _worker_destroy(u64, void* ptr) {
 }
 
 void wh_foreman_init(wh_instance_s* ins, wh_foreman_s* foreman) {
-    _wh_darray_init_params d_params = {
-        .stype = WH_STRUCT_TYPE_DYNAMIC_ARRAY_STD,
-        .array = &foreman->workers,
-        .type_size = sizeof(wh_worker_s),
-    };
+    u64 count = ins->config.foreman.worker.count;
 
-    if (0 == ins->config.foreman.worker.count) {
-        d_params.count = 4;
-    } else {
-        d_params.count = ins->config.foreman.worker.count;
-    }
+    if (0 == count) {
+        count = 4;
+    } 
 
-    _wh_darray_init(d_params);
-    wh_log_debug(("Foreman reporting for duty! Worker count [ %i ]"), d_params.count);
+    wh_darray_init_std(&foreman->workers, sizeof(wh_worker_s), count);
+    wh_log_debug(("Foreman reporting for duty! Worker count [ %i ]"), count);
     wh_darray_for_each(&foreman->workers, _worker_create);
 }
 

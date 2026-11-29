@@ -98,6 +98,10 @@ extern void _wh_darray_for_each(_wh_darray_for_each_params params);
     /* [MD_DOC:wh_darray_for_each]
      */
     #define wh_darray_for_each(...) _wh_darray_for_each((_wh_darray_for_each_params){ __VA_ARGS__ })
+
+    /* [MD_DOC:wh_darray_init_std]
+     */
+    #define wh_darray_init_std(...) WH_EPF(_wh_darray_init((_wh_darray_init_params){WH_STRUCT_TYPE_DYNAMIC_ARRAY_STD, __VA_ARGS__}))
 #endif
 
 WH_C_END()
