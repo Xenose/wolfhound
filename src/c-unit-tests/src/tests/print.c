@@ -32,6 +32,30 @@ void simple(wh_unit_test_s* info) {
     WH_TEST_STREQ(info, wh_buffer, "Hello % world!");
 }
 
+void simple_float(wh_unit_test_s* info) {
+    char wh_buffer[1024] = { 0 };
+    char std_buffer[1024] = { 0 };
+
+    // Test 1
+    wh_print(("-> %f <-", .buffer = wh_buffer, .buffer_length = 1024, .flags = WH_PRINT_NO_FLUSH), 1.0f);
+    snprintf(std_buffer, 1024, "-> %f <-", 1.0f);
+    
+    WH_TEST_STREQ(info, wh_buffer, "-> 1.000000 <-");
+    WH_TEST_STREQ(info, wh_buffer, std_buffer);
+}
+
+void simple_human_int(wh_unit_test_s* info) {
+    char wh_buffer[1024] = { 0 };
+
+    // Test 1
+    wh_print(("-> $k", .buffer = wh_buffer, .buffer_length = 1024, .flags = WH_PRINT_NO_FLUSH), 1024);
+    WH_TEST_STREQ(info, wh_buffer, "-> 1KB");
+   
+    memset(wh_buffer, 0, 1024);
+    wh_print(("-> $k", .buffer = wh_buffer, .buffer_length = 1024, .flags = WH_PRINT_NO_FLUSH), 1048576);
+    WH_TEST_STREQ(info, wh_buffer, "-> 1MB");
+}
+
 void functions(wh_unit_test_s* info) {
     char wh_buffer[1024] = { 0 };
    
@@ -53,7 +77,9 @@ i64 init(wh_unit_test_s* info) {
     wh_core_log_set_level(WH_LOG_LEVEL_ALL, 0);
 
     WH_TEST(info, simple(info));
+    WH_TEST(info, simple_float(info));
     WH_TEST(info, functions(info));
+    WH_TEST(info, simple_human_int(info));
 
     return 0;
 }

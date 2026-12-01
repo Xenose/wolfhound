@@ -226,7 +226,7 @@ static void _wh_print_int_bytes(wh_print_data_s* d, i64 value, i64 base) {
         return;
     }
 
-    d->buffer += stpcpy(d->buffer, end) - d->buffer;
+    d->buffer += stpcpy(d->buffer, end) - (d->buffer - length);
     ++d->format;
 }
 
