@@ -4,7 +4,7 @@
 #include<wh-posix/stdatomic.h>
 
 #if !(WH_SYSTEM&WH_SYS_TCC)
-    static wh_thread char _buffer[WH_CORE_PRINT_BUFFER_LENGTH];
+    wh_thread char _buffer[WH_CORE_PRINT_BUFFER_LENGTH];
 #else
     typedef struct {
         int id;

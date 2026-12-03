@@ -1,8 +1,8 @@
 #ifndef _wh_header_posix_limits_
 #define _wh_header_posix_limits_
 
-#include<limits.h>
 #include<wh-core/os.h>
+#include<limits.h>
 
 // For libc-test
 #ifndef _POSIX_UIO_MAXIOV

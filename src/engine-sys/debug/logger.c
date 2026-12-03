@@ -7,10 +7,10 @@
 #include<wh-core/print.h>
 #include<wh-core/debug/logger.h>
 
-static i64 _wh_log_real_va(_wh_print_params print_params, _wh_log_params params, va_list args);
+i64 _wh_log_real_va(_wh_print_params print_params, _wh_log_params params, va_list args);
 
-static i64 _wh_log_dummy(_wh_print_params print_params, _wh_log_params params, ...);
-static i64 _wh_log_real(_wh_print_params print_params, _wh_log_params params, ...);
+i64 _wh_log_dummy(_wh_print_params print_params, _wh_log_params params, ...);
+i64 _wh_log_real(_wh_print_params print_params, _wh_log_params params, ...);
 
 i64 (*_wh_log_va[])(_wh_print_params print_params, _wh_log_params params, va_list args) = {
     &_wh_log_real_va, // Emergency
@@ -36,11 +36,11 @@ i64 (*_wh_log[])(_wh_print_params print_params, _wh_log_params params, ...) = {
 
 // Dummy functions doesn't need these warnings
 WH_IGNORE_UNUSED_PARAMS()
-static i64 _wh_log_dummy(_wh_print_params print_params, _wh_log_params params, ...) { return 0; }
-static i64 _wh_log_dummy_va(_wh_print_params print_params, _wh_log_params params, va_list args) { return 0; }
+i64 _wh_log_dummy(_wh_print_params print_params, _wh_log_params params, ...) { return 0; }
+i64 _wh_log_dummy_va(_wh_print_params print_params, _wh_log_params params, va_list args) { return 0; }
 WH_IGNORE_END()
 
-static i64 _wh_log_real_va(_wh_print_params print_params, _wh_log_params params, va_list args) {
+i64 _wh_log_real_va(_wh_print_params print_params, _wh_log_params params, va_list args) {
     char* _buffer = print_params.buffer;
 
     if (nullptr == print_params.buffer) {
@@ -68,7 +68,7 @@ static i64 _wh_log_real_va(_wh_print_params print_params, _wh_log_params params,
     return used;
 }
 
-static i64 _wh_log_real(_wh_print_params print_params, _wh_log_params params, ...) {
+i64 _wh_log_real(_wh_print_params print_params, _wh_log_params params, ...) {
     va_list args;
     i64 used = 0;
 

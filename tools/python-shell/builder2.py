@@ -232,6 +232,13 @@ class builder_c:
         self.set_build_system(a, "visual")
         self.set_compilers("msvc", "cl", "cl")
 
+    def mingw(self, args):
+        a = self.parse_args_compiler(args)
+
+        self.set_build_system(a, "make")
+        self.set_compilers("mingw", "x86_64-w64-mingw32-gcc", "x86_64-w64-mingw32-gcc++")
+
+
     def tcc(self, args):
         if "nt" == os.name:
             print("TinyCC is unsupported on windows!")
@@ -331,6 +338,8 @@ class builder_c:
                 self.settings.compiler = compiler_e.IFX
             case "msvc":
                 self.settings.compiler = compiler_e.MSVC
+            case "mingw":
+                self.settings.compiler = compiler_e.MINGW
             case _ :
                 self.settings.compiler = compiler_e.NONE
 

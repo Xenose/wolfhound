@@ -26,8 +26,9 @@ WH_C()
      * };*/
 
     extern int clock_gettime(clockid_t clockid, struct timespec* tn);
-
 #endif
+
+typedef struct tm tm_t;
 
 WH_C_END()
 

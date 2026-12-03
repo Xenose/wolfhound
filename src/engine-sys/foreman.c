@@ -1,39 +1,66 @@
-#include<wh-posix/sched.h>
+#include<wh-posix/unistd.h>
+#include<wh-posix/errno.h>
+#include<wh-posix/pthread.h>
+
 #include<wh-sys/foreman.h>
 #include<wh-sys/debug/logger.h>
-
 #include<wh-sys/atomic_lock.h>
-#include<wh-posix/unistd.h>
 
 // The actual worker loop
-int wh_worker(void* ptr) {
+void* wh_worker(void* ptr) {
     wh_worker_s* worker = ptr;
+
+    atomic_store(&worker->thread.id, gettid());
 
     do {
-        wh_debug(("[ %i ] Worker saying hello!"), gettid());
-        usleep(150000);
+        // Testing code
+        // wh_debug(("[ %i ] Worker saying hello!"), gettid());
     } while(WH_WORKER_HALT != atomic_load(&worker->state));
 
-    return 0;
+    return nullptr;
 }
 
-static void _worker_create(u64, void* ptr) {
+static void _worker_create(u64 dummy, void* ptr) {
+    long tid = 0;
     wh_worker_s* worker = ptr;
-    int flags = CLONE_SIGHAND | CLONE_VM;
+    //thr_param_s params = { 0 };
+
+    pthread_attr_t attrib = { 0 };
 
     worker->stack.size = 1024 * 1024;
     worker->stack.ptr = wh_alloc(nullptr, worker->stack.size, &worker->stack.ptr);
-
+    
     if (nullptr == worker->stack.ptr) {
         wh_emergency(("Failed to allocate memory"));
     }
 
-    worker->tid = clone(&wh_worker, &worker->stack.bytes[worker->stack.size], flags, worker);
+    pthread_attr_init(&attrib);
+
+    if (0 != pthread_attr_setstack(&attrib, worker->stack.ptr, worker->stack.size)) {
+        wh_info(("Windows freeing stack and tls..."));
+        wh_free(nullptr, worker->stack.ptr, &worker->stack.ptr);
+    }
+
+    atomic_store(&worker->thread.id, 0);
+
+    switch(pthread_create(&worker->thread.handle, &attrib, &wh_worker, worker)) {
+        case EAGAIN:
+        case EINVAL:
+        case EPERM:
+            wh_emergency(("Failed to spawn worker thread"));
+            // TODO handle errors
+            {}
+    }
 }
 
-static void _worker_destroy(u64, void* ptr) {
+static void _worker_destroy(u64 dummy, void* ptr) {
     wh_worker_s* worker = ptr;
     atomic_store(&worker->state, WH_WORKER_HALT);
+}
+
+static void _worker_destroy_wait(u64 dummy, void* ptr) {
+    wh_worker_s* worker = ptr;
+    pthread_join(worker->thread.handle, nullptr);
 }
 
 void wh_foreman_init(wh_instance_s* ins, wh_foreman_s* foreman) {
@@ -48,9 +75,8 @@ void wh_foreman_init(wh_instance_s* ins, wh_foreman_s* foreman) {
     wh_darray_for_each(&foreman->workers, _worker_create);
 }
 
-void wh_foreman_destroy(wh_instance_s*, wh_foreman_s* foreman) {
+void wh_foreman_destroy(wh_instance_s* dummy, wh_foreman_s* foreman) {
     wh_darray_for_each(&foreman->workers, _worker_destroy);
-    sleep(1);
 }
 
 void worker_loop(u64 index, void* data) {

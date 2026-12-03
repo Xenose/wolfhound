@@ -226,8 +226,8 @@ static void _wh_print_int_bytes(wh_print_data_s* d, i64 value, i64 base) {
         return;
     }
 
-    d->buffer += stpcpy(d->buffer, end) - (d->buffer - length);
-    ++d->format;
+    stpncpy(d->buffer, end, length);
+    d->buffer += length;
 }
 
 static void _wh_print_memory(wh_print_data_s* data, u8* ptr, int bytes) {
@@ -264,13 +264,19 @@ static void _wh_print_memory(wh_print_data_s* data, u8* ptr, int bytes) {
 }
 
 static void _wh_print_time(wh_print_data_s* data, char* const format) {
-    struct tm* tm = nullptr;
+    tm_t* tm = nullptr;
     char buffer[256] = { 0 };
     u64 length = 0;
-    time_t t = { 0 };
 
-    t = time(NULL);
-    tm = localtime(&t);
+    tm_t _tm = { 0 };
+    time_t _time = { 0 };
+
+    _time = time(NULL);
+
+    // Note : switched from localtime to localtime_r
+    // as the former uses global allocated memory, the _r
+    // version uses our tm struct instead.
+    tm = localtime_r(&_time, &_tm);
     length = strftime(buffer, 255, format, tm);
 
     if (-1 == wh_print_buffer_check(data, (u64)length)) {

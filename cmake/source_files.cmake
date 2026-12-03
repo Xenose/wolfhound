@@ -32,6 +32,7 @@ SET(C_SOURCES
 
     "src/engine-posix/dirent.c"
     "src/engine-posix/dlfcn.c"
+    "src/engine-posix/execinfo.c"
     "src/engine-posix/getopt.c"
     "src/engine-posix/libproc.c"
     "src/engine-posix/netdb.c"
@@ -42,9 +43,9 @@ SET(C_SOURCES
     "src/engine-posix/sys/mman.c"
     "src/engine-posix/sys/socket.c"
     "src/engine-posix/sys/stat.c"
+    # "src/engine-posix/thr.c"
     "src/engine-posix/time.c"
     "src/engine-posix/unistd.c"
-    "src/engine-posix/execinfo.c"
 
     "src/engine/arg_parser.c"
     "src/engine/config.c"
@@ -120,6 +121,8 @@ IF(NASM_ENABLED)
     IF(CMAKE_C_COMPILER_ID MATCHES "TinyCC")
         LIST(APPEND ASM_SOURCE
             "src/engine-asm/x64_sv_stdatomic.asm"
+            "src/engine-asm/x64_sv_atomic_load.asm"
+            "src/engine-asm/x64_sv_atomic_store.asm"
         )
     ENDIF()
 ENDIF()

@@ -6,6 +6,8 @@
 #include<wh-types/gameinfo.h>
 #include<wh-types/stack.h>
 #include<wh-sys/data/dynamic_array.h>
+#include<wh-posix/pthread.h>
+#include<wh-posix/stdatomic.h>
 
 enum {
     WH_WORKER_RUN = 0,
@@ -20,9 +22,15 @@ typedef struct {
 } wh_task_s;
 
 typedef struct {
+    WH_ATOMIC(pid_t) id;
+    pthread_t handle;
+} wh_thread_info;
+
+typedef struct {
     struct_type stype;
     ai64 state;
-    pid_t tid;
+
+    wh_thread_info thread;
     wh_raw_stack_s stack;
 
     struct {
