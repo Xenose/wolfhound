@@ -200,8 +200,17 @@ void _wh_mem_scan_for_each(wh_hashmap_foreach_s* node) {
     }
 }
 
+
 i64 _wh_mem_scan(void) {
     i64 count = 0;
+    wh_log_info(("Scanning for owners of memory!"));
+    _wh_hashmap_foreach(&_map, &_wh_mem_scan_for_each);
+    return count;
+}
+
+i64 _wh_tracker_scan(void) {
+    i64 count = 0;
+
     wh_log_info(("Scanning for owners of memory!"));
     _wh_hashmap_foreach(&_map, &_wh_mem_scan_for_each);
     return count;
