@@ -77,6 +77,7 @@ void wh_foreman_init(wh_instance_s* ins, wh_foreman_s* foreman) {
 
 void wh_foreman_destroy(wh_instance_s* dummy, wh_foreman_s* foreman) {
     wh_darray_for_each(&foreman->workers, _worker_destroy);
+    wh_darray_for_each(&foreman->workers, _worker_destroy_wait);
 }
 
 void worker_loop(u64 index, void* data) {
