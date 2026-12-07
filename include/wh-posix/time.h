@@ -29,6 +29,7 @@ WH_C()
 #endif
 
 typedef struct tm tm_t;
+typedef struct timespec timespec_t;
 
 WH_C_END()
 

@@ -46,6 +46,7 @@ SET(C_SOURCES
     # "src/engine-posix/thr.c"
     "src/engine-posix/time.c"
     "src/engine-posix/unistd.c"
+    "src/engine-posix/sys/event.c"
 
     "src/engine/arg_parser.c"
     "src/engine/config.c"

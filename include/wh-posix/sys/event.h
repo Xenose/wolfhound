@@ -12,34 +12,50 @@
     // NetBSD macro
     #define O_CLOEXEC           KQUEUE_CLOEXEC 
 
-    #define EV_ADD              0x00000001
-    #define EV_ENABLE           0x00000002
-    #define EV_DISABLE          0x00000004
-    #define EV_DISPATCH         0x00000008
+    #define EV_ADD              0x000001
+    #define EV_ENABLE           0x000002
+    #define EV_DISABLE          0x000004
+    #define EV_DISPATCH         0x000008
+                                        
+    #define EV_DELETE           0x000010
+    #define EV_RECEIPT          0x000020
+    #define EV_ONESHOT          0x000040
+    #define EV_CLEAR            0x000080
+                                       
+    #define EV_EOF              0x000100
+    #define EV_ERROR            0x000200
+    #define EV_KEEPUDATE        0x000400
+                                   
+    // Not same as the above
+    enum {
+        EVFILT_READ,
+        EVFILT_WRITE,
+        EVFILT_EMPTY,
+        EVFILT_AIO,
 
-    #define EV_DELETE           0x00000010
-    #define EV_RECEIPT          0x00000020
-    #define EV_ONESHOT          0x00000040
-    #define EV_CLEAR            0x00000080
+        EVFILT_VNODE,
+        EVFILT_PROC,
+        EVFILT_PROCDESC,
+        EVFILT_SIGNAL,
 
-    #define EV_EOF              0x00000100
-    #define EV_ERROR            0x00000200
-    #define EV_KEEPUDATE        0x00000400
-
-    #define EVFILT_READ         0x00001000
-    #define EVFILT_WRTIE        0x00002000
-    #define EVFILT_EMPTY        0x00004000
-    #define EVFILT_AIO          0x00008000
-
-    #define EVFILT_VNODE        0x00010000
-    #define EVFILT_PROC         0x00020000
-    #define EVFILT_PROCDESC     0x00040000
-    #define EVFILT_SIGNAL       0x00080000
-    
-    #define EVFILT_JAIL         0x00100000
-    #define EVFILT_JAILDESC     0x00200000
-    #define EVFILT_TIMER        0x00400000
-    #define EVFILT_USER         0x00800000
+        EVFILT_JAIL,
+        EVFILT_JAILDESC,
+        EVFILT_TIMER,
+        EVFILT_USER,
+    };
+                                              
+    // Not same as the above
+    #define NOTE_ATTRIB         0x000001
+    #define NOTE_CLOSE          0x000002
+    #define NOTE_CLOSE_WRITE    0x000004
+    #define NOTE_DELETE         0x000008
+    #define NOTE_EXTEND         0x000010
+    #define NOTE_LINK           0x000020
+    #define NOTE_OPEN           0x000040
+    #define NOTE_READ           0x000080
+    #define NOTE_RENAME         0x000100
+    #define NOTE_REVOKE         0x000200
+    #define NOTE_WRITE          0x000400
 
     struct kevent {
         uintptr_t       ident;
@@ -57,9 +73,11 @@
     
     extern int kevent(int kq, const struct kevent* changelist, int nchanges, struct kevent* eventlist, int nevents, const struct timespec* timeout);
 
-    #define EV_SET(kev, ident, filters, flags, fflags, data, udata) // TODO
+    #define EV_SET(kev, ident, filters, flags, fflags, data, udata) *(kev) = (struct kevent){ ident, filters, flags, fflags, data, udata }
 #else
     #include<sys/event.h>
 #endif
+
+typedef struct kevent kevent_t;
 
 #endif /* _wh_header_posix_sys_event_ */

@@ -13,7 +13,9 @@
 wh_socket_s _wh_socket_init(_wh_socket_init_params params) {
     int s = -1;
     int opt = 0;
+
     wh_socket_s out = { 0 };
+
     struct addrinfo hints = { 0 };
     struct addrinfo* results = nullptr;
     
@@ -30,17 +32,18 @@ wh_socket_s _wh_socket_init(_wh_socket_init_params params) {
     };
 
     if (WH_SOCKET_SERVER & params.flags) {
-        wh_log_debug(("Entrering server mode for socket!"));
+        wh_log_debug(("Entering server mode for socket!"));
         params.ip = "::";
         conbind = &bind;
     }
 
     if (0 != (s = getaddrinfo(params.ip, params.port, &hints, &results))) {
-        wh_log_error(("Failed [ getaddrinfo ]!"));
+        wh_error(("Failed [ getaddrinfo ] [ mode : %i]!"), WH_SOCKET_SERVER & params.flags);
         goto go_error_exit;
     }
 
     wh_log_debug(("Testing to create socket..."));
+
     for (struct addrinfo* pres = results; pres != nullptr; pres = pres->ai_next) {
         out.fd = socket(pres->ai_family, pres->ai_socktype, pres->ai_protocol);
 

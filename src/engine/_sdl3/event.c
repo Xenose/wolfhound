@@ -1,7 +1,7 @@
 #include<SDL3/SDL.h>
 #include<wh/event.h>
 
-void _wh_event_pull_sdl3(_wh_event_pull_params params) {
+/*void _wh_event_pull_sdl3(_wh_event_pull_params params) {
     wh_event_s e = { 0 };
     SDL_Event event = { 0 };
     SDL_PollEvent(&event);
@@ -19,4 +19,7 @@ void _wh_event_pull_sdl3(_wh_event_pull_params params) {
             params.event->code = WH_EVENT_WINDOW_CLOSE;
             break;
     }
+}*/
+
+void _sdl3_event_add(u64 type) {
 }

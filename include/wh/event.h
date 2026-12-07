@@ -2,6 +2,7 @@
 #define _wh_header_event_
 
 #include<wh-core/common.h>
+#include<wh-types/wolfhound.h>
 
 WH_C()
 
@@ -20,13 +21,19 @@ enum {
 };
 
 typedef struct {
+    wh_instance_s* ins;
+} _wh_event_init_params_s;
+
+typedef struct {
     struct_type stype;
     u64 type;
 } wh_event_s;
 
-extern void wh_event_add();
+/*extern void wh_event_add();
 extern void wh_event_remove();
-extern void wh_event_pull();
+extern void wh_event_pull();*/
+
+//extern void wh_event_init();
 
 WH_C_END()
 

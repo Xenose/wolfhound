@@ -76,6 +76,8 @@ extern i8 _wh_test_func(wh_unit_test_s* info, const char* name);
             ++(_name_)->failed; \
         }
 
+#define WH_TEST_FAIL(_name_) ++(_name_)->failed;
+
 
 #define WH_TEST_STREQ(_name_, s1, s2, ...) \
     _WH_TEST_CMP( \
