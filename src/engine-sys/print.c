@@ -117,6 +117,51 @@ static void _wh_print_fstr_slow(wh_print_data_s* d, char type, double value) {
     ++d->format;
 }
 
+static void _wh_print_cpystr_errno(wh_print_data_s* d, int err) {
+    u64 padding = 0;
+    u64 length = 0;
+    char buffer[64] = { 0 };
+
+    strerror_r(err, buffer, 64);
+    length = strnlen(buffer, 64);
+
+    if (d->print_format.flags.length_set) {
+        length = d->print_format.right > length ? length : d->print_format.right;
+    }
+
+    padding = d->print_format.left > length ? d->print_format.left - length : 0;
+
+    if (-1 == wh_print_buffer_check(d, (length + padding))) {
+        goto go_error_exit;
+    }
+
+    if (d->print_format.flags.left_align) {
+        memcpy(d->buffer, buffer, length);
+
+        if (d->print_format.flags.alt_form) {
+            wh_str_invert(d->buffer, length);
+        }
+
+        d->buffer += length;
+
+        memset(d->buffer, ' ', padding);
+        d->buffer += padding;
+    } else {
+        memset(d->buffer, ' ', padding);
+        d->buffer += padding;
+
+        memcpy(d->buffer, buffer, length);
+
+        if (d->print_format.flags.alt_form) {
+            wh_str_invert(d->buffer, (u64)length);
+        }
+
+        d->buffer += length;
+    }
+
+go_error_exit:
+    ++d->format;
+}
 static void _wh_print_cpystr(wh_print_data_s* d, char* tmp, i64 length) {
     i64 padding = 0;
 
@@ -373,7 +418,8 @@ go_dollar_switch:
                     _wh_print_cpystr(data, (char*)wh_filetype2str(va_arg(list, i64)), 0);
                     break;
                 case 'n':
-                    _wh_print_cpystr(data, (char*)wh_errno_str(va_arg(list, i64)), 0);
+                    // _wh_print_cpystr(data, (char*)wh_errno_str(va_arg(list, i64)), 0);
+                    _wh_print_cpystr_errno(data, va_arg(list, i64));
                     break;
                 case 'k':
                     _wh_print_int_bytes(data, va_arg(list, i64), 10);

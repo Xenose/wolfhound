@@ -39,7 +39,7 @@ static i8 _keycomp(void* key1, void* key2, i64 type) {
     switch (type) {
         case WH_STRUCT_TYPE_HASHMAP_LAZY_STRING_SYS:
         case WH_STRUCT_TYPE_HASHMAP_LAZY_STRING_STD:
-            return !!strcmp(key1, key2);
+            return !strcmp(key1, key2);
         case WH_STRUCT_TYPE_HASHMAP_LAZY_PTR_SYS:
             return key1 == key2;
         default:

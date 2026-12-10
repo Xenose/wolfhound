@@ -23,6 +23,7 @@ typedef struct {
     } epoll;
 } _ctx;
 
+
 i64 simple_recv(wh_unit_test_s* info, _ctx* ctx) {
     char buffer[256] = { 0 };
     int incoming = 0;
@@ -69,11 +70,11 @@ i64 init(wh_unit_test_s* info) {
         goto go_error_exit;
     }
     
-    ctx.server = wh_socket_init(nullptr, "8080", WH_SOCKET_TCP, WH_SOCKET_SERVER);
+    ctx.server = wh_socket_init("[::1]", "8080", WH_SOCKET_TCP, WH_SOCKET_SERVER);
 
     if (-1 == ctx.server.fd) {
         WH_TEST_FAIL(info);
-        wh_log_error(("Failed to allocate FD!\n"));
+        wh_log_error(("Failed to allocate server FD!\n"));
         goto go_error_exit;
     }
     
@@ -83,11 +84,11 @@ i64 init(wh_unit_test_s* info) {
     if (-1 == epoll_ctl(ctx.epoll.fd, EPOLL_CTL_ADD, ctx.server.fd, &se)) {
     }
 
-    ctx.client = wh_socket_init("127.0.0.1", "8080", WH_SOCKET_TCP, WH_SOCKET_CLIENT);
+    ctx.client = wh_socket_init("[::1]", "8080", WH_SOCKET_TCP, WH_SOCKET_CLIENT);
 
     if (-1 == ctx.client.fd) {
         WH_TEST_FAIL(info);
-        wh_log_error(("Failed to allocate FD!\n"));
+        wh_log_error(("Failed to allocate client FD!\n"));
         goto go_error_exit;
     }
     

@@ -52,12 +52,14 @@ wh_socket_s _wh_socket_init(_wh_socket_init_params params) {
             continue;
         }
 
-        if (-1 == setsockopt(out.fd, IPPROTO_IPV6, IPV6_V6ONLY, &opt, sizeof(opt))) {
-            wh_log_critical(("Failed to bind socket to IPv4 [ errno : $n ] [ socket value : %i ]"), errno, out.fd);
+        if (WH_SOCKET_SERVER & params.flags) {
+            if (-1 == setsockopt(out.fd, IPPROTO_IPV6, IPV6_V6ONLY, &opt, sizeof(opt))) {
+                wh_log_critical(("Failed to bind socket to IPv4 [ errno : $n ] [ socket value : %i ]"), errno, out.fd);
+            }
         }
 
         if (0 != conbind(out.fd, pres->ai_addr, pres->ai_addrlen)) {
-            wh_log_error(("Failed to bind/connect socket [ %i ] $n"), out.fd, errno);
+            wh_log_error(("Failed to bind/connect socket [ %i ] [ errno: $n ]"), out.fd, errno);
             close(out.fd);
             out.fd = -1;
             continue;
@@ -74,7 +76,9 @@ wh_socket_s _wh_socket_init(_wh_socket_init_params params) {
         goto go_error_exit;
     }
 
-
+    if (WH_SOCKET_TCP == params.socket_type && WH_SOCKET_SERVER & params.flags) {
+        listen(out.fd, 10);
+    }
 go_error_exit:
     return out;
 }
