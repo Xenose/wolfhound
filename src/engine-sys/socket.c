@@ -38,7 +38,8 @@ wh_socket_s _wh_socket_init(_wh_socket_init_params params) {
     }
 
     if (0 != (s = getaddrinfo(params.ip, params.port, &hints, &results))) {
-        wh_error(("Failed [ getaddrinfo ] [ mode : %i]!"), WH_SOCKET_SERVER & params.flags);
+        wh_error(("Failed [ getaddrinfo ] [ mode : %i] [ %s : %s ] [ errno : $n ]!"),
+                WH_SOCKET_SERVER & params.flags, params.ip, params.port, errno);
         goto go_error_exit;
     }
 

@@ -15,11 +15,15 @@ typedef struct {
 } _context;
 
 void* send_request(void* ptr) {
+    int result = 0;
     _context* ctx = ptr;
 
     wh_for (int, i, 100) {
-        wh_debug(("Sending message!"));
-        sendto(ctx->client->fd, ctx->msg.ptr, ctx->msg.bytes, 0, nullptr, 0);
+        result = sendto(ctx->client->fd, ctx->msg.ptr, ctx->msg.bytes, 0, nullptr, 0);
+
+        if (-1 == result) {
+            wh_info(("Failed to send [ $n ]"), errno);
+        }
         
         if (atomic_load(&ctx->done)) {
             break;
@@ -32,6 +36,7 @@ void* send_request(void* ptr) {
 
 i64 single_requst(wh_unit_test_s* info, u64 type, char* port) {
     pthread_t handle;
+    int cfd = 0; // client fd
 
     wh_socket_s server = { 0 };
     wh_socket_s client = { 0 };
@@ -49,11 +54,12 @@ i64 single_requst(wh_unit_test_s* info, u64 type, char* port) {
         13
     };
 
-    server = wh_socket_init("0.0.0.0", port, type, WH_SOCKET_SERVER);
-    client = wh_socket_init(nullptr, port, type, WH_SOCKET_CLIENT);
+    server = wh_socket_init("::", port, type, WH_SOCKET_SERVER);
+    client = wh_socket_init("::1", port, type, WH_SOCKET_CLIENT);
 
     if (-1 == server.fd || -1 == client.fd) {
-        wh_log_error(("Failed to create sockets [ server : %i ], [ client : %i ]"), server.fd, client.fd);
+        wh_log_error(("Failed to create sockets [ server : %i ], [ client : %i ]"),
+                server.fd, client.fd);
         WH_TEST_FAIL(info);
         return -1;
     }
@@ -71,17 +77,20 @@ i64 single_requst(wh_unit_test_s* info, u64 type, char* port) {
             {}
     }
 
-    while (1) {
-        bytes = recvfrom(server.fd, buffer.ptr, buffer.bytes, 0, nullptr, nullptr);
+    if (WH_SOCKET_TCP == type) {
+        cfd = accept(server.fd, nullptr, 0);
+    } else {
+        cfd = server.fd;
+    }
+go_reread:
 
-        if (-1 == bytes && !atomic_load(&ctx.done)) {
-            wh_debug(("Message not in..."));
-            continue;
-        }
+    bytes = recvfrom(cfd, buffer.ptr, buffer.bytes, 0, nullptr, nullptr);
 
-        break;
+    if (-1 == bytes && !atomic_load(&ctx.done)) {
+        goto go_reread;
     }
 
+    wh_info(("Bytes gotten %i"), bytes);
     atomic_store(&ctx.done, 1);
     pthread_join(handle, nullptr);
 

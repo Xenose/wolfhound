@@ -81,6 +81,7 @@ perf.data.old
 *.qmake.stash
 
 # Backup & temporary files
+\\
 *~
 *.swp
 *.bak
