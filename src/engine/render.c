@@ -79,9 +79,9 @@ go_window_retry:
 
         case WH_WINDOW_MODE_SDL3:
 #ifdef WH_SDL3_FOUND
-            _wh_window_create			= &_wh_window_create_sdl3;
-            _wh_window_get_size		= &_wh_window_get_size_sdl3;
-            _wh_event_pull				= &_wh_event_pull_sdl3;
+            _wh_window_create       = &_wh_window_create_sdl3;
+            _wh_window_get_size     = &_wh_window_get_size_sdl3;
+            _wh_event_pull          = &_wh_event_pull_sdl3;
             break;
 #else
 #ifdef WH_SDL2_FOUND
@@ -98,9 +98,9 @@ go_graphics_retry:
     switch(params.ins->graphics.mode_graphics) {
         case WH_GRAPHICS_MODE_SDL2:
 #ifdef WH_SDL2_FOUND
-            _wh_render_clear			= &_wh_render_clear_sdl2;
-            _wh_render_show			= &_wh_render_show_sdl2;
-            _wh_render_line			= &_wh_render_line_sdl2;
+            _wh_render_clear        = &_wh_render_clear_sdl2;
+            _wh_render_show         = &_wh_render_show_sdl2;
+            _wh_render_line         = &_wh_render_line_sdl2;
             break;
 #else
             params.ins->graphics.mode_graphics = WH_GRAPHICS_MODE_SDL3;
